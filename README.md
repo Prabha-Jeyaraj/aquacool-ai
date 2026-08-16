@@ -4,7 +4,7 @@
 
 AQUACOOL AI is a software-first AI decision-support prototype for predictive, resource-aware data-center cooling. It demonstrates how simulated telemetry, machine learning, and multi-objective optimisation can work together to recommend cooling strategies that balance thermal safety, energy efficiency, and water availability — moving cooling management from reactive monitoring toward predictive decision support.
 
-🌐 **Live Application**: [https://aquacool-ai.onrender.com](https://aquacool-ai.onrender.com) *(or your deployed public HTTPS URL)*  
+🌐 **Live Application**: [https://aquacool-ai.onrender.com](https://aquacool-ai.onrender.com) 
 🔗 **API Health**: `https://aquacool-ai.onrender.com/api/health`
 
 ---
