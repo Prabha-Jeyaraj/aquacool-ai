@@ -281,11 +281,15 @@ def get_analytics():
 # ── Static SPA Serving (Production) ───────────────────────────────────────────
 
 def _resolve_dist_dir() -> Path | None:
+    base_dir = Path(__file__).resolve().parent
     candidates = [
-        Path(__file__).parent.parent / "frontend" / "dist",
-        Path(__file__).parent / "dist",
-        Path(__file__).parent / "static",
+        base_dir.parent / "frontend" / "dist",
+        base_dir / "dist",
+        base_dir.parent / "dist",
         Path("/app/frontend/dist"),
+        Path("/app/backend/dist"),
+        Path("frontend/dist").resolve(),
+        Path("dist").resolve(),
     ]
     for c in candidates:
         if c.is_dir() and (c / "index.html").is_file():
@@ -296,22 +300,43 @@ def _resolve_dist_dir() -> Path | None:
 dist_dir = _resolve_dist_dir()
 
 if dist_dir:
+    print(f"[AQUACOOL AI] Serving static frontend from {dist_dir}")
     assets_dir = dist_dir / "assets"
     if assets_dir.is_dir():
         app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
 
     @app.get("/{full_path:path}")
     async def serve_spa(full_path: str):
-        if full_path.startswith("api/"):
-            return {"error": "API route not found"}
+        # Do not intercept API paths
+        if full_path == "api" or full_path.startswith("api/"):
+            return FileResponse(dist_dir / "index.html", status_code=404)
         target_file = dist_dir / full_path
         if full_path and target_file.is_file():
             return FileResponse(target_file)
         return FileResponse(dist_dir / "index.html")
+else:
+    print("[AQUACOOL AI] WARNING: Static frontend dist directory not found. Serving API only.")
+
+    @app.get("/")
+    def root_api_fallback():
+        return {
+            "status": "online",
+            "service": "AQUACOOL AI",
+            "message": "FastAPI backend is active. API endpoints are available at /api/*",
+            "endpoints": [
+                "/api/health",
+                "/api/telemetry",
+                "/api/predict",
+                "/api/recommend",
+                "/api/simulate",
+                "/api/analytics",
+            ],
+        }
 
 
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("PORT", 8000))
     host = os.environ.get("HOST", "0.0.0.0")
+    print(f"[AQUACOOL AI] Starting Uvicorn on {host}:{port}")
     uvicorn.run("main:app", host=host, port=port, reload=False)
