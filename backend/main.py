@@ -10,12 +10,16 @@ Endpoints:
   GET  /api/health      — health check
 """
 
+import os
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from ml_model import build_model, predict_thermal_load
@@ -272,3 +276,42 @@ def post_simulate(req: SimulateRequest):
 def get_analytics():
     """Return aggregated analytics from the rolling buffer."""
     return state.buf.summary()
+
+
+# ── Static SPA Serving (Production) ───────────────────────────────────────────
+
+def _resolve_dist_dir() -> Path | None:
+    candidates = [
+        Path(__file__).parent.parent / "frontend" / "dist",
+        Path(__file__).parent / "dist",
+        Path(__file__).parent / "static",
+        Path("/app/frontend/dist"),
+    ]
+    for c in candidates:
+        if c.is_dir() and (c / "index.html").is_file():
+            return c
+    return None
+
+
+dist_dir = _resolve_dist_dir()
+
+if dist_dir:
+    assets_dir = dist_dir / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+    @app.get("/{full_path:path}")
+    async def serve_spa(full_path: str):
+        if full_path.startswith("api/"):
+            return {"error": "API route not found"}
+        target_file = dist_dir / full_path
+        if full_path and target_file.is_file():
+            return FileResponse(target_file)
+        return FileResponse(dist_dir / "index.html")
+
+
+if __name__ == "__main__":
+    import uvicorn
+    port = int(os.environ.get("PORT", 8000))
+    host = os.environ.get("HOST", "0.0.0.0")
+    uvicorn.run("main:app", host=host, port=port, reload=False)

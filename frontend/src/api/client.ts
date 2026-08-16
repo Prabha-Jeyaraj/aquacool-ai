@@ -1,7 +1,8 @@
 import axios from 'axios'
 
-// All requests proxy through Vite to http://localhost:8000
-const api = axios.create({ baseURL: '/api', timeout: 8000 })
+// In production/development, proxy or use direct API base URL if provided
+const baseURL = (import.meta.env.VITE_API_URL as string | undefined) || '/api'
+const api = axios.create({ baseURL, timeout: 10000 })
 
 // ── Types ──────────────────────────────────────────────────────────────────
 

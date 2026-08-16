@@ -4,6 +4,9 @@
 
 AQUACOOL AI is a software-first AI decision-support prototype for predictive, resource-aware data-center cooling. It demonstrates how simulated telemetry, machine learning, and multi-objective optimisation can work together to recommend cooling strategies that balance thermal safety, energy efficiency, and water availability — moving cooling management from reactive monitoring toward predictive decision support.
 
+🌐 **Live Application**: [https://aquacool-ai.onrender.com](https://aquacool-ai.onrender.com) *(or your deployed public HTTPS URL)*  
+🔗 **API Health**: `https://aquacool-ai.onrender.com/api/health`
+
 ---
 
 ## 🎯 Problem
@@ -174,8 +177,6 @@ Score = w_thermal × thermal_efficiency × suitability
 
 The strategy with the highest resulting score is returned as the recommendation. This is a rule-based, multi-objective scoring engine — not a physically validated optimisation model.
 
----
-
 ## 🔄 How It Works
 
 ```
@@ -268,6 +269,28 @@ npm run dev
 ```
 
 After starting the frontend, open the local URL displayed by Vite in the terminal.
+
+---
+
+## 🌐 Online / Cloud Deployment
+
+AQUACOOL AI is production-ready for unified full-stack container deployment (React SPA + FastAPI ML engine in a single container).
+
+### 1. Deploy on Render (Recommended - Free & 1-Click)
+1. Go to [Render Dashboard](https://dashboard.render.com/) -> **New** -> **Blueprint** or **Web Service**.
+2. Connect repository `https://github.com/Prabha-Jeyaraj/aquacool-ai`.
+3. Render automatically detects [`render.yaml`](file:///d:/Hackathon%20projects/aquacool-ai/render.yaml) and [`Dockerfile`](file:///d:/Hackathon%20projects/aquacool-ai/Dockerfile), building the React frontend and launching the FastAPI backend with health check `/api/health`.
+4. Your application will be live at `https://<your-service-name>.onrender.com`.
+
+### 2. Deploy on Hugging Face Spaces / Koyeb / Railway
+- Select **Docker** deployment and point to the repository. The multi-stage `Dockerfile` handles everything automatically.
+
+### 3. Deploy on Firebase Hosting
+```bash
+npx firebase login
+npx firebase init hosting
+npx firebase deploy --only hosting
+```
 
 ---
 
