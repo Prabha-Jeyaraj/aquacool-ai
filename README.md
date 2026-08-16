@@ -300,15 +300,6 @@ The current prototype uses **synthetic/simulated telemetry**. It is a **decision
 
 ---
 
-## 👩‍💻 Team
-
-### Frizzy Code
-
-**Team Leader:** Prabha J.
-**Team Member:** Amutha. R.
-
----
-
 ## 📌 Project Status
 
 **Functional Prototype**
